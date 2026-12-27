@@ -97,7 +97,7 @@ app.use((req,res,next)=>{
 })
 
 app.get("/",(req,res)=>{
-    res.redirecr("/Listings");
+    res.redirect("/Listings");
 })
 
 //Listings Router
