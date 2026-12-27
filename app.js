@@ -2,7 +2,6 @@ if(process.env.NODE_ENV != "production"){
     require('dotenv').config();
 }
 
-
 const express = require("express");
 const app = express();
 const path=require("path");
@@ -11,12 +10,12 @@ const port = 8080;
 const methodOverride = require("method-override");
 app.use(methodOverride("_method"));
 
-
 const passport = require("passport");
 const LocalStrategy = require("passport-local")
 const User = require("./models/user.js");
 
 const ejsMate = require("ejs-mate");
+
 //extra lines from gemini to resolve local dns network issue
 const dns = require('node:dns');
 dns.setServers(['8.8.8.8' , '1.1.1.1'])
@@ -27,23 +26,15 @@ app.set("views" , path.join(__dirname , "views"));
 app.use(express.urlencoded({extended:true}));
 app.use(express.static(path.join(__dirname,"public")));
 
-const mongoose = require('mongoose');
-const dbURL = process.env.ATLASDB_URL;
-// const MONGO_URL = 'mongodb://127.0.0.1:27017/wanderlust';
-
-// const Listing = require('./models/listing.js');
-// const Review = require('./models/review.js');
-
 const listings = require("./routes/listings.js");
 const reviews = require("./routes/review.js");
 const user = require("./routes/user.js");
-const {listingSchema , reviewSchema} = require("./schema.js");
 
+const mongoose = require('mongoose');
+const dbURL = process.env.ATLASDB_URL;
 const session = require("express-session");
 const MongoStore = require('connect-mongo').default;
 const flash = require("connect-flash");
-
-const wrapAsync = require("./utils/wrapAsync.js")
 const ExpressError = require("./utils/ExpressError.js");
 
 
@@ -105,6 +96,10 @@ app.use((req,res,next)=>{
     next();
 })
 
+app.get("/",(req,res)=>{
+    res.redirecr("/Listings");
+})
+
 //Listings Router
 app.use("/Listings" , listings);
 
@@ -113,22 +108,6 @@ app.use("/Listings/:id/Reviews" , reviews);
 
 //User route
 app.use("/" , user);
-
-//demo user
-// app.get("/demouser" , async(req,res)=>{
-//     let fakeUser = new User({
-//         username:"Suryansh",
-//         email:"tripathiom121@gmail.com",
-//     });
-
-//     let newUser = await User.register(fakeUser , "helloworld");
-//     res.send(newUser);
-
-    
-// })
-
-
-
 
 //Middlewares
 app.use((req,res,next)=>{
